@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cyber Forest - Guardian Login</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #0d1f2d;
+            color: #c9d1c8;
+            text-align: center;
+            background-image: url('https://images.unsplash.com/photo-1542272201-b1ca555ef850?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+        }
+        .container {
+            background-color: rgba(13, 31, 45, 0.8);
+            border: 2px solid #3a7d44;
+            border-radius: 10px;
+            width: 400px;
+            margin: 100px auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #3a7d44;
+        }
+        input {
+            padding: 10px;
+            margin: 10px;
+            width: 80%;
+            background: #1c2e3b;
+            color: #c9d1c8;
+            border: 1px solid #3a7d44;
+        }
+        button {
+            padding: 10px 20px;
+            background: #3a7d44;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        #message {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .flag {
+            color: #ffcc00;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌲 Forest Guardian Login 🌲</h1>
+        <p>Enter your credentials to access the secrets of the Cyber Forest.</p>
+        <form onsubmit="return checkLogin()">
+            <input type="text" id="username" placeholder="Username" required><br>
+            <input type="password" id="password" placeholder="Password" required><br>
+            <button type="submit">Login</button>
+        </form>
+        <div id="message"></div>
+    </div>
+
+    <script>
+        // Simulated "database" of users
+        const users = [
+            { username: "admin", password: "FLAG{SQLi_1n_Th3_F0r3st}" },
+            { username: "ranger", password: "password123" },
+            { username: "explorer", password: "naturelover" }
+        ];
+
+        function checkLogin() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            // Simulate a vulnerable SQL query: 
+            // "SELECT * FROM users WHERE username='" + username + "' AND password='" + password + "'"
+            // This is concatenated without sanitization -> SQLi possible!
+
+            let loggedIn = false;
+            let flag = "";
+
+            // Check for SQL injection pattern: ' OR '1'='1' --
+            if (username.includes("' OR '1'='1' --") || password.includes("' OR '1'='1' --")) {
+                // Bypass authentication - return the first user (admin) as if query returned all
+                loggedIn = true;
+                flag = users[0].password;
+            } else {
+                // Normal check
+                for (let user of users) {
+                    if (user.username === username && user.password === password) {
+                        loggedIn = true;
+                        flag = user.password;
+                        break;
+                    }
+                }
+            }
+
+            const messageDiv = document.getElementById("message");
+            if (loggedIn) {
+                messageDiv.innerHTML = `<p>Access granted! Welcome, ${username}.</p>
+                                        <p class="flag">Flag: ${flag}</p>`;
+            } else {
+                messageDiv.innerHTML = "<p>Access denied. Invalid credentials.</p>";
+            }
+
+            return false; // Prevent form submission
+        }
+    </script>
+</body>
+</html>
